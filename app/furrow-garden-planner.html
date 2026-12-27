@@ -2022,6 +2022,14 @@ const TYPE_ABBR = { start:'S', sow:'P', harvest:'H' };
 const TYPE_LABELS = { start:'Start indoors', sow:'Direct sow / transplant', harvest:'Harvest' };
 const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
+// Calendar labels use the specific variety name (as listed in the library)
+// instead of the broad plant group name — e.g. "Bell" rather than "Pepper".
+// The full group + variety stays available in hover tooltips.
+function calendarPlantLabel(p){ return (p.variety && p.variety.trim()) || p.name || ''; }
+function calendarPlantTitle(p){
+  return p.variety && p.name && p.variety !== p.name ? `${p.name} — ${p.variety}` : (p.name || p.variety || '');
+}
+
 function flattenEvents(rows, completedTasks, year){
   const done = new Set(completedTasks || []);
   const events = [];
@@ -2090,10 +2098,10 @@ function MonthRow({ year, month, events }){
           <div
             key={ev.id}
             className="month-row-bar"
-            title={`${ev.plant.name}${ev.plant.variety ? ' — '+ev.plant.variety : ''}: ${TYPE_LABELS[ev.type]} (${fmtRange(ev.range)})`}
+            title={`${calendarPlantTitle(ev.plant)}: ${TYPE_LABELS[ev.type]} (${fmtRange(ev.range)})`}
             style={{ gridColumn:`${ev.startDay} / ${ev.endDay+1}`, gridRow: ev.track+1, background: ev.plant.color }}
           >
-            {(ev.endDay - ev.startDay) >= 2 ? `${TYPE_ABBR[ev.type]} ${ev.plant.name}` : TYPE_ABBR[ev.type]}
+            {(ev.endDay - ev.startDay) >= 2 ? `${TYPE_ABBR[ev.type]} ${calendarPlantLabel(ev.plant)}` : TYPE_ABBR[ev.type]}
           </div>
         ))}
       </div>
@@ -2180,7 +2188,7 @@ function CalendarTab({ frost, setFrost, library, setTab, completedTasks }){
                         const doneBadge = <span className="pill" style={{background:'var(--sage)'}}>✓ done</span>;
                         return (
                           <tr key={r.plant.id}>
-                            <td><b>{r.plant.name}</b>{r.plant.variety && <span className="var-sub"> · {r.plant.variety}</span>}</td>
+                            <td title={calendarPlantTitle(r.plant)}><b>{calendarPlantLabel(r.plant)}</b></td>
                             <td>{r.startIndoorRange ? (startDone ? doneBadge : fmtRange(r.startIndoorRange)) : '—'}</td>
                             <td>{r.sowOutdoorRange ? (sowDone ? doneBadge : fmtRange(r.sowOutdoorRange)) : 'fall planting'}</td>
                             <td>{r.harvestRange ? (harvestDone ? doneBadge : fmtRange(r.harvestRange)) : '—'}</td>
@@ -2205,8 +2213,8 @@ function CalendarTab({ frost, setFrost, library, setTab, completedTasks }){
                     </div>
                     <div className="year-legend-group">
                       {library.map(p => (
-                        <span className="year-legend-plant" key={p.id}>
-                          <span className="mini-swatch" style={{background:p.color}}></span>{p.name}{p.variety && <span className="var-sub"> · {p.variety}</span>}
+                        <span className="year-legend-plant" key={p.id} title={calendarPlantTitle(p)}>
+                          <span className="mini-swatch" style={{background:p.color}}></span>{calendarPlantLabel(p)}
                         </span>
                       ))}
                     </div>
